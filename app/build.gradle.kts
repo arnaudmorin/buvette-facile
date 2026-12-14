@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Every CI run produces a strictly increasing version so updates install over the old app.
+val runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+
 android {
     namespace = "com.buvettefacile"
     compileSdk = 35
@@ -13,8 +16,28 @@ android {
         applicationId = "com.buvettefacile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = runNumber
+        versionName = "1.0.$runNumber"
+    }
+
+    signingConfigs {
+        // The keystore is committed on purpose so every build (CI or local) has the
+        // same signature and installs over the previous one.
+        create("release") {
+            storeFile = rootProject.file("keystore/release.jks")
+            storePassword = "buvettefacile"
+            keyAlias = "buvettefacile"
+            keyPassword = "buvettefacile"
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     buildFeatures {
@@ -29,6 +52,8 @@ android {
         jvmTarget = "17"
     }
 }
+
+base.archivesName.set("buvette-facile-${android.defaultConfig.versionName}")
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

@@ -16,6 +16,7 @@ if [ ! -d "$ANDROID_HOME/platforms/android-35" ]; then
 fi
 
 mkdir -p /project && cd /project
-cp -r /src/settings.gradle.kts /src/build.gradle.kts /src/gradle.properties /src/app .
+cp -r /src/settings.gradle.kts /src/build.gradle.kts /src/gradle.properties /src/app /src/keystore .
 rm -rf app/build
-gradle assembleDebug --no-daemon
+gradle assembleRelease --no-daemon
+"$ANDROID_HOME"/build-tools/35.0.0/apksigner verify app/build/outputs/apk/release/*.apk

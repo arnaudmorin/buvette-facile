@@ -18,5 +18,11 @@ fi
 mkdir -p /project && cd /project
 cp -r /src/settings.gradle.kts /src/build.gradle.kts /src/gradle.properties /src/app /src/keystore .
 rm -rf app/build
-gradle assembleRelease --no-daemon
+# Maven Central sometimes answers 429 to shared runners: retry with a pause.
+# Dependencies already downloaded stay in the Gradle cache between attempts.
+for i in 1 2 3; do
+  gradle assembleRelease --no-daemon && break
+  [ "$i" = 3 ] && exit 1
+  echo "Build failed (attempt $i), retrying in $((i * 60))s"; sleep $((i * 60))
+done
 "$ANDROID_HOME"/build-tools/35.0.0/apksigner verify app/build/outputs/apk/release/*.apk
